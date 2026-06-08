@@ -20,7 +20,7 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--text
 
 /* Layout */
 .app{display:flex;min-height:100vh}
-.sidebar{width:220px;background:var(--text);display:flex;flex-direction:column;flex-shrink:0}
+.sidebar{width:220px;background:var(--text);display:flex;flex-direction:column;flex-shrink:0;transition:transform .25s}
 .logo{padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
 .logo .co{font-size:10px;color:rgba(255,255,255,.4);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
 .logo .name{font-size:15px;font-weight:700;color:#fff}
@@ -31,9 +31,38 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--text
 .nav-item svg{width:16px;height:16px;flex-shrink:0}
 .sidebar-foot{padding:16px 20px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;color:rgba(255,255,255,.25);margin-top:auto}
 .main{flex:1;display:flex;flex-direction:column;min-width:0}
-.topbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 16px;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
 .topbar-title{font-size:15px;font-weight:500}
 .content{flex:1;overflow-y:auto;padding:28px}
+
+/* Hamburger */
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:6px;border:none;background:transparent}
+.hamburger span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px;transition:all .2s}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:49}
+
+/* RWD */
+@media(max-width:768px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:50;transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-overlay.open{display:block}
+  .hamburger{display:flex}
+  .main{width:100%}
+  .content{padding:16px}
+  .stats{grid-template-columns:1fr 1fr}
+  .grid2{grid-template-columns:1fr}
+  .grid3{grid-template-columns:1fr}
+  .grid4{grid-template-columns:1fr 1fr}
+  .topbar{padding:0 12px}
+  div[style*="grid-template-columns:1fr 1fr"]{display:block!important}
+  div[style*="grid-template-columns:1fr 1fr"] > *{margin-bottom:16px}
+}
+@media(max-width:480px){
+  .stats{grid-template-columns:1fr 1fr}
+  .grid4{grid-template-columns:1fr}
+  .stat-value{font-size:20px}
+  .modal{padding:18px;width:96vw}
+  .btn{padding:7px 12px;font-size:12px}
+}
 
 /* Pages */
 .page{display:none}.page.active{display:block}
@@ -194,8 +223,14 @@ hr.div{border:none;border-top:1px solid var(--border);margin:16px 0}
 
 <!-- MAIN -->
 <div class="main">
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
 <div class="topbar">
-  <div class="topbar-title" id="page-title">儀表板</div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <button class="hamburger" id="hamburger-btn" onclick="toggleSidebar()">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="topbar-title" id="page-title">儀表板</div>
+  </div>
   <div style="display:flex;align-items:center;gap:12px">
     <span id="today-str" style="font-size:12px;color:var(--t3)"></span>
     <button class="btn btn-primary btn-sm" onclick="nav('new-order')">
@@ -1038,6 +1073,18 @@ function addWorkPreset(){
   presetWork.push(val); saveData(); renderSettings(); inp.value=''; toast('已新增：'+val);
 }
 function removeWorkPreset(i){ presetWork.splice(i,1); saveData(); renderSettings(); toast('已刪除'); }
+
+// ======= SIDEBAR MOBILE =======
+function toggleSidebar(){
+  document.querySelector('.sidebar').classList.toggle('open');
+  document.getElementById('sidebar-overlay').classList.toggle('open');
+}
+function closeSidebar(){
+  document.querySelector('.sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+var _navOrig = nav;
+nav = function(page){ _navOrig(page); if(window.innerWidth<=768) closeSidebar(); };
 
 // ======= INIT =======
 document.getElementById('today-str').textContent = new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
