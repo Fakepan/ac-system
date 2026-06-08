@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>空調施工管理系統</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#F5F4F0; --white:#fff; --s2:#F0EFE9; --border:#E0DED6; --border2:#C8C6BC;
+  --text:#1A1917; --t2:#6B6960; --t3:#9E9C94;
+  --blue:#1B4F8A; --blue-light:#E8EFF8;
+  --green:#1A6B4A; --green-light:#E6F4EE;
+  --amber:#8A5A00; --amber-light:#FDF3E0;
+  --red:#8A2020; --red-light:#FAEAEA;
+  --r:6px; --rl:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh}
+
+/* Layout */
+.app{display:flex;min-height:100vh}
+.sidebar{width:220px;background:var(--text);display:flex;flex-direction:column;flex-shrink:0}
+.logo{padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.logo .co{font-size:10px;color:rgba(255,255,255,.4);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
+.logo .name{font-size:15px;font-weight:700;color:#fff}
+.nav-sec{padding:16px 20px 4px;font-size:10px;letter-spacing:2px;color:rgba(255,255,255,.3);text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;color:rgba(255,255,255,.55);font-size:13px;border-left:3px solid transparent;transition:all .15s}
+.nav-item:hover{color:rgba(255,255,255,.9);background:rgba(255,255,255,.05)}
+.nav-item.active{color:#fff;background:rgba(255,255,255,.08);border-left-color:#4A7BB5}
+.nav-item svg{width:16px;height:16px;flex-shrink:0}
+.sidebar-foot{padding:16px 20px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;color:rgba(255,255,255,.25);margin-top:auto}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar-title{font-size:15px;font-weight:500}
+.content{flex:1;overflow-y:auto;padding:28px}
+
+/* Pages */
+.page{display:none}.page.active{display:block}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--r);font-size:13px;font-family:inherit;cursor:pointer;border:1px solid var(--border2);background:var(--white);color:var(--text);transition:all .15s;white-space:nowrap}
+.btn:hover{background:var(--s2)}
+.btn-primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn-primary:hover{background:#163f70}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-danger{background:var(--red-light);color:var(--red);border-color:#f0c0c0}
+
+/* Cards */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--rl);padding:20px 24px;margin-bottom:16px}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:13px;font-weight:500;color:var(--t2);display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* Form */
+.fg{display:flex;flex-direction:column;gap:5px}
+.fl{font-size:12px;font-weight:500;color:var(--t2)}
+.req{color:var(--red);margin-left:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px}
+input[type=text],input[type=date],input[type=tel],input[type=number],input[type=month],select,textarea{
+  font-family:inherit;font-size:13px;padding:8px 11px;border-radius:var(--r);
+  border:1px solid var(--border2);background:var(--white);color:var(--text);width:100%;transition:border .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(27,79,138,.08)}
+textarea{resize:vertical;min-height:60px;line-height:1.6}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B6960' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat{background:var(--white);border:1px solid var(--border);border-radius:var(--rl);padding:18px 20px}
+.stat-label{font-size:11px;color:var(--t3);margin-bottom:6px;letter-spacing:.5px;text-transform:uppercase}
+.stat-value{font-size:26px;font-weight:700;font-family:'DM Mono',monospace;line-height:1}
+.stat-sub{font-size:11px;color:var(--t3);margin-top:5px}
+
+/* Chart bar */
+.bar-row{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.bar-label{font-size:12px;color:var(--t2);width:64px;flex-shrink:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{flex:1;height:20px;background:var(--s2);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;display:flex;align-items:center;padding-left:8px;transition:width .4s}
+.bar-val{font-size:11px;color:#fff;font-family:'DM Mono',monospace}
+
+/* Table */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;font-weight:500;color:var(--t3);letter-spacing:.5px;text-transform:uppercase;padding:10px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--s2)}
+.acts{display:flex;gap:6px}
+
+/* Badge */
+.badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.bg{background:var(--green-light);color:var(--green)}
+.ba{background:var(--amber-light);color:var(--amber)}
+.br{background:var(--red-light);color:var(--red)}
+.bb{background:var(--blue-light);color:var(--blue)}
+.bgray{background:var(--s2);color:var(--t2)}
+
+/* Search bar */
+.sbar{display:flex;align-items:center;gap:10px;background:var(--white);border:1px solid var(--border2);border-radius:var(--r);padding:7px 12px}
+.sbar input{border:none;background:transparent;font-family:inherit;font-size:13px;color:var(--text);flex:1}
+.sbar input:focus{outline:none}
+
+/* Work table */
+.work-table{width:100%;border-collapse:collapse}
+.work-table th{padding:9px 12px;font-size:12px;font-weight:500;border-bottom:1px solid var(--border);text-align:center;white-space:nowrap}
+.work-table th.label-col{text-align:left;color:var(--t3);letter-spacing:.5px;text-transform:uppercase}
+.work-table th.done-col{color:var(--green)}
+.work-table th.todo-col{color:var(--amber)}
+.work-table th.quote-col{color:var(--red)}
+.work-table td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.work-table td.label-td{font-size:13px}
+.work-table td.radio-td{text-align:center}
+.work-table tr.row-done td{background:var(--green-light)}
+.work-table tr.row-todo td{background:var(--amber-light)}
+.work-table tr.row-quote td{background:var(--red-light)}
+.work-table tr:hover td{filter:brightness(.97)}
+.work-table input[type=radio]{width:17px;height:17px;cursor:pointer;margin:0}
+.work-table input[type=radio].r-done{accent-color:var(--green)}
+.work-table input[type=radio].r-todo{accent-color:var(--amber)}
+.work-table input[type=radio].r-quote{accent-color:var(--red)}
+
+/* Photo */
+.photo-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.photo-add{width:72px;height:72px;border-radius:var(--r);border:1px dashed var(--border2);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t3);font-size:24px;background:var(--s2)}
+.photo-add:hover{border-color:var(--blue);color:var(--blue)}
+.photo-thumb{width:72px;height:72px;border-radius:var(--r);object-fit:cover;border:1px solid var(--border);cursor:pointer;display:block}
+
+/* Modal */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--white);border-radius:var(--rl);padding:28px;max-width:680px;width:92vw;max-height:88vh;overflow-y:auto}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-title{font-size:16px;font-weight:500}
+.modal-x{cursor:pointer;color:var(--t3);font-size:24px;line-height:1}
+.modal-x:hover{color:var(--text)}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+hr.div{border:none;border-top:1px solid var(--border);margin:16px 0}
+
+/* Settings tags */
+.stag-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;min-height:28px}
+.stag{display:inline-flex;align-items:center;gap:6px;background:var(--s2);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--t2)}
+.stag-rm{cursor:pointer;color:var(--t3);font-size:14px;line-height:1}
+.stag-rm:hover{color:var(--red)}
+.sgroup{background:var(--white);border:1px solid var(--border);border-radius:var(--rl);margin-bottom:16px;overflow:hidden}
+.sgroup-head{padding:14px 20px;border-bottom:1px solid var(--border);font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px}
+.sgroup-body{padding:16px 20px}
+
+/* Equip extra */
+.equip-extra{background:var(--s2);border-radius:var(--r);padding:14px;margin-top:12px}
+.equip-extra-title{font-size:11px;font-weight:500;color:var(--t3);letter-spacing:.5px;text-transform:uppercase;margin-bottom:10px}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:#fff;padding:10px 18px;border-radius:var(--r);font-size:13px;z-index:999;transform:translateY(60px);opacity:0;transition:all .25s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+
+.empty{text-align:center;padding:40px 20px;color:var(--t3);font-size:13px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo">
+    <div class="co">空調工程</div>
+    <div class="name">施工管理系統</div>
+  </div>
+  <div style="padding:12px 0;flex:1">
+    <div class="nav-sec">主要功能</div>
+    <div class="nav-item active" onclick="nav('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>儀表板
+    </div>
+    <div class="nav-item" onclick="nav('new-order')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>新增施工單
+    </div>
+    <div class="nav-item" onclick="nav('orders')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>施工單查詢
+    </div>
+    <div class="nav-sec">管理</div>
+    <div class="nav-item" onclick="nav('customers')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>客戶資料
+    </div>
+    <div class="nav-item" onclick="nav('report')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>報表統計
+    </div>
+    <div class="nav-item" onclick="nav('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>系統設定
+    </div>
+  </div>
+  <div class="sidebar-foot">v3.0 · 本機儲存版</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+<div class="topbar">
+  <div class="topbar-title" id="page-title">儀表板</div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <span id="today-str" style="font-size:12px;color:var(--t3)"></span>
+    <button class="btn btn-primary btn-sm" onclick="nav('new-order')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>新增施工單
+    </button>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ===== DASHBOARD ===== -->
+<div class="page active" id="page-dashboard">
+  <div class="stats" id="dash-stats"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="card">
+      <div class="card-head"><div class="card-title"><div class="dot" style="background:var(--blue)"></div>師傅工作量（本月）</div></div>
+      <div id="dash-eng-chart"></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><div class="dot" style="background:var(--green)"></div>最近施工單</div>
+        <button class="btn btn-sm" onclick="nav('orders')">全部查看</button>
+      </div>
+      <div id="dash-recent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== NEW ORDER ===== -->
+<div class="page" id="page-new-order">
+
+  <!-- 基本資訊 -->
+  <div class="card">
+    <div class="card-head"><div class="card-title"><div class="dot" style="background:var(--blue)"></div>基本資訊</div></div>
+    <div class="grid3">
+      <div class="fg">
+        <label class="fl">師傅姓名 <span class="req">*</span></label>
+        <div style="display:flex;gap:6px">
+          <input type="text" id="f-eng" list="eng-dl" placeholder="輸入或選擇師傅" style="flex:1">
+          <button type="button" class="btn btn-sm" onclick="openEngMgr()" title="管理師傅">⚙</button>
+        </div>
+        <datalist id="eng-dl"></datalist>
+      </div>
+      <div class="fg">
+        <label class="fl">日期 <span class="req">*</span></label>
+        <input type="date" id="f-date">
+      </div>
+      <div class="fg">
+        <label class="fl">施工單號 <span style="font-weight:400;color:var(--t3);font-size:11px">（可修改）</span></label>
+        <input type="text" id="f-no" placeholder="例：WO-001">
+      </div>
+    </div>
+  </div>
+
+  <!-- 客戶資訊 -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title"><div class="dot" style="background:#4A7BB5"></div>客戶資訊</div>
+      <button type="button" class="btn btn-sm" onclick="openCustPicker()">從客戶資料帶入</button>
+    </div>
+    <div class="grid2" style="margin-bottom:12px">
+      <div class="fg"><label class="fl">客戶姓名 <span class="req">*</span></label><input type="text" id="f-cust" placeholder="輸入客戶姓名"></div>
+      <div class="fg"><label class="fl">聯絡電話</label><input type="tel" id="f-phone" placeholder="0912-345-678"></div>
+    </div>
+    <div class="fg"><label class="fl">地點 / 地址 <span class="req">*</span></label><input type="text" id="f-loc" placeholder="例：台北市信義區忠孝東路 100 號 3F"></div>
+  </div>
+
+  <!-- 設備資訊 -->
+  <div class="card">
+    <div class="card-head"><div class="card-title"><div class="dot" style="background:var(--t3)"></div>設備資訊</div></div>
+    <div class="grid4">
+      <div class="fg">
+        <label class="fl">工程類型</label>
+        <select id="f-jobtype">
+          <option value="">請選擇</option>
+          <option>新裝</option><option>維修</option><option>保養</option><option>清洗</option><option>拆除</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="fl">設備類型 <span style="font-weight:400;color:var(--t3);font-size:11px">（可自填）</span></label>
+        <input type="text" id="f-equiptype" list="equip-dl" placeholder="分離式、冰水主機…" oninput="toggleEquip()">
+        <datalist id="equip-dl">
+          <option value="分離式冷氣"><option value="冰水主機"><option value="箱型冷氣">
+          <option value="空氣處理機 AHU"><option value="冷卻水塔"><option value="送風機"><option value="全熱交換器">
+        </datalist>
+      </div>
+      <div class="fg"><label class="fl">品牌</label>
+        <select id="f-brand">
+          <option value="">請選擇</option>
+          <option>Panasonic</option><option>大金 Daikin</option><option>日立 Hitachi</option>
+          <option>三菱 Mitsubishi</option><option>東元 TECO</option><option>聲寶 SAMPO</option>
+          <option>開利 Carrier</option><option>約克 York</option><option>特靈 Trane</option><option>其他</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">機型型號</label><input type="text" id="f-model" placeholder="例：CS-LJ28BA2"></div>
+    </div>
+
+    <!-- 分離式 -->
+    <div class="equip-extra" id="ex-split" style="display:none">
+      <div class="equip-extra-title">分離式 — 詳細</div>
+      <div class="grid3">
+        <div class="fg"><label class="fl">冷媒類型</label>
+          <select id="f-ref1"><option value="">請選擇</option><option>R-410A</option><option>R-32</option><option>R-22</option><option>R-134a</option></select>
+        </div>
+        <div class="fg"><label class="fl">冷媒補充量（kg）</label><input type="number" id="f-kg1" placeholder="0.0" step="0.1" min="0"></div>
+        <div class="fg"><label class="fl">施工位置</label><input type="text" id="f-loc2" placeholder="例：3F 辦公室"></div>
+      </div>
+    </div>
+
+    <!-- 冰水主機 -->
+    <div class="equip-extra" id="ex-chiller" style="display:none">
+      <div class="equip-extra-title">冰水主機 — 詳細</div>
+      <div class="grid3">
+        <div class="fg"><label class="fl">主機序號</label><input type="text" id="f-sn" placeholder="序號"></div>
+        <div class="fg"><label class="fl">冷卻水塔型號</label><input type="text" id="f-tower" placeholder="型號"></div>
+        <div class="fg"><label class="fl">泵浦組</label><input type="text" id="f-pump" placeholder="型號 / 數量"></div>
+        <div class="fg"><label class="fl">冷媒類型</label>
+          <select id="f-ref2"><option value="">請選擇</option><option>R-134a</option><option>R-410A</option><option>R-407C</option><option>R-123</option><option>HFO-1234ze</option></select>
+        </div>
+        <div class="fg"><label class="fl">冷媒補充量（kg）</label><input type="number" id="f-kg2" placeholder="0.0" step="0.1" min="0"></div>
+        <div class="fg"><label class="fl">主機位置</label><input type="text" id="f-loc3" placeholder="例：B2 機房"></div>
+      </div>
+    </div>
+
+    <!-- 其他設備 -->
+    <div class="equip-extra" id="ex-other" style="display:none">
+      <div class="equip-extra-title">詳細資訊</div>
+      <div class="grid3">
+        <div class="fg"><label class="fl">冷媒類型</label><input type="text" id="f-ref3" placeholder="例：R-410A"></div>
+        <div class="fg"><label class="fl">冷媒補充量（kg）</label><input type="number" id="f-kg3" placeholder="0.0" step="0.1" min="0"></div>
+        <div class="fg"><label class="fl">施工位置</label><input type="text" id="f-loc4" placeholder="位置說明"></div>
+      </div>
+    </div>
+
+    <div class="fg" style="margin-top:12px"><label class="fl">設備備註</label><textarea id="f-equip-note" placeholder="其他說明…" style="min-height:44px"></textarea></div>
+  </div>
+
+  <!-- 施工項目 — 單一表格 -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title"><div class="dot" style="background:var(--blue)"></div>施工項目</div>
+      <button type="button" class="btn btn-sm" onclick="addWorkRow()">＋ 新增工項</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="work-table">
+        <thead>
+          <tr style="background:var(--s2)">
+            <th class="label-col" style="text-align:left;width:99%">工項名稱</th>
+            <th class="done-col">完成</th>
+            <th class="todo-col">未完成</th>
+            <th class="quote-col">需報價</th>
+            <th style="width:32px"></th>
+          </tr>
+        </thead>
+        <tbody id="work-tbody"></tbody>
+      </table>
+    </div>
+    <div class="fg" style="margin-top:14px">
+      <label class="fl">備註說明</label>
+      <textarea id="f-work-note" placeholder="補充說明、原因、估價備注…" style="min-height:52px"></textarea>
+    </div>
+  </div>
+
+  <!-- 現場照片 -->
+  <div class="card">
+    <div class="card-head"><div class="card-title"><div class="dot" style="background:var(--t3)"></div>現場照片</div></div>
+    <div class="photo-grid" id="photo-grid">
+      <div class="photo-add" onclick="document.getElementById('photo-input').click()">+</div>
+    </div>
+    <input type="file" id="photo-input" accept="image/*" multiple style="display:none" onchange="handlePhotos(this)">
+  </div>
+
+  <div style="display:flex;gap:10px;justify-content:flex-end;padding-bottom:32px">
+    <button type="button" class="btn" onclick="clearForm()">清除</button>
+    <button type="button" class="btn btn-primary" onclick="saveOrder()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>儲存施工單
+    </button>
+  </div>
+</div>
+
+<!-- ===== ORDERS ===== -->
+<div class="page" id="page-orders">
+  <div style="display:flex;gap:10px;margin-bottom:16px">
+    <div class="sbar" style="flex:1">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="o-search" placeholder="搜尋客戶、地點、師傅、單號…" oninput="renderOrders()">
+    </div>
+    <select id="o-eng" onchange="renderOrders()" style="width:130px"><option value="">所有師傅</option></select>
+    <select id="o-status" onchange="renderOrders()" style="width:120px">
+      <option value="">所有狀態</option>
+      <option value="done">已完成</option><option value="partial">未完成</option><option value="quote">需報價</option>
+    </select>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>單號</th><th>日期</th><th>師傅</th><th>客戶</th><th>工程類型</th><th>設備</th><th>狀態</th><th>操作</th></tr></thead>
+        <tbody id="orders-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CUSTOMERS ===== -->
+<div class="page" id="page-customers">
+  <div style="display:flex;gap:10px;margin-bottom:16px">
+    <div class="sbar" style="flex:1">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="c-search" placeholder="搜尋客戶姓名、電話…" oninput="renderCustomers()">
+    </div>
+    <button class="btn btn-primary" onclick="openAddCust()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>新增客戶
+    </button>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>客戶姓名</th><th>電話</th><th>地址</th><th>施工次數</th><th>最後施工</th><th>操作</th></tr></thead>
+        <tbody id="cust-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== REPORT ===== -->
+<div class="page" id="page-report">
+  <div style="display:flex;gap:10px;margin-bottom:16px;align-items:center">
+    <label class="fl" style="white-space:nowrap">統計月份</label>
+    <input type="month" id="r-month" onchange="renderReport()" style="width:160px">
+    <button class="btn btn-sm" onclick="renderReport()">重整</button>
+  </div>
+  <div class="stats" id="r-stats"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="card">
+      <div class="card-head"><div class="card-title"><div class="dot" style="background:var(--blue)"></div>師傅施工單數</div></div>
+      <div id="r-eng-chart"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title"><div class="dot" style="background:var(--green)"></div>工程類型分佈</div></div>
+      <div id="r-type-chart"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SETTINGS ===== -->
+<div class="page" id="page-settings">
+  <p style="font-size:13px;color:var(--t2);margin-bottom:20px">在這裡管理師傅名單與施工工項預設清單，修改後下次新增施工單立即生效。</p>
+
+  <div class="sgroup">
+    <div class="sgroup-head"><div class="dot" style="background:var(--blue)"></div>師傅名單</div>
+    <div class="sgroup-body">
+      <div class="stag-list" id="set-eng-list"></div>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="set-eng-input" placeholder="輸入師傅名稱，按 Enter 新增" style="flex:1">
+        <button class="btn" onclick="addEng()">新增</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sgroup">
+    <div class="sgroup-head"><div class="dot" style="background:var(--blue)"></div>施工工項預設清單</div>
+    <div class="sgroup-body">
+      <p style="font-size:12px;color:var(--t2);margin-bottom:12px">新增後，開施工單時自動帶入這些工項，師傅直接在表格打勾即可。</p>
+      <div class="stag-list" id="set-work-list"></div>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="set-work-input" placeholder="輸入工項名稱，按 Enter 新增" style="flex:1">
+        <button class="btn" onclick="addWorkPreset()">新增</button>
+      </div>
+    </div>
+  </div>
+
+  <p style="font-size:12px;color:var(--t3)">* 所有設定自動儲存於本機瀏覽器</p>
+</div>
+
+</div><!-- content -->
+</div><!-- main -->
+</div><!-- app -->
+
+<!-- MODALS -->
+<div class="modal-bg" id="m-order">
+  <div class="modal" style="max-width:700px">
+    <div class="modal-head"><div class="modal-title" id="m-order-title">施工單詳情</div><span class="modal-x" onclick="closeM('m-order')">×</span></div>
+    <div id="m-order-body"></div>
+    <div class="modal-foot">
+      <button class="btn" onclick="window.print()">列印</button>
+      <button class="btn btn-danger" id="m-del-btn">刪除</button>
+      <button class="btn btn-primary" onclick="closeM('m-order')">關閉</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="m-cust">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title" id="m-cust-title">新增客戶</div><span class="modal-x" onclick="closeM('m-cust')">×</span></div>
+    <div style="display:grid;gap:12px">
+      <div class="fg"><label class="fl">客戶姓名 <span class="req">*</span></label><input type="text" id="mc-name" placeholder="姓名"></div>
+      <div class="fg"><label class="fl">聯絡電話</label><input type="tel" id="mc-phone" placeholder="0912-345-678"></div>
+      <div class="fg"><label class="fl">地址</label><input type="text" id="mc-addr" placeholder="地址"></div>
+      <div class="fg"><label class="fl">備註</label><textarea id="mc-note" placeholder="備註…" style="min-height:48px"></textarea></div>
+    </div>
+    <input type="hidden" id="mc-id">
+    <div class="modal-foot">
+      <button class="btn" onclick="closeM('m-cust')">取消</button>
+      <button class="btn btn-primary" onclick="saveCust()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="m-picker">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">選擇客戶</div><span class="modal-x" onclick="closeM('m-picker')">×</span></div>
+    <div class="sbar" style="margin-bottom:12px">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="picker-q" placeholder="搜尋…" oninput="renderPicker()">
+    </div>
+    <div id="picker-list" style="max-height:300px;overflow-y:auto"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="m-eng">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-head"><div class="modal-title">管理師傅名單</div><span class="modal-x" onclick="closeM('m-eng')">×</span></div>
+    <p style="font-size:12px;color:var(--t2);margin-bottom:14px">新增後可在師傅姓名欄位直接選取。</p>
+    <div class="stag-list" id="eng-modal-list"></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <input type="text" id="eng-modal-input" placeholder="輸入師傅名稱，按 Enter" style="flex:1">
+      <button class="btn btn-primary" onclick="addEngModal()">新增</button>
+    </div>
+    <div class="modal-foot"><button class="btn btn-primary" onclick="closeM('m-eng')">完成</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ======= DATA =======
+var orders    = JSON.parse(localStorage.getItem('ac_orders')    || '[]');
+var customers = JSON.parse(localStorage.getItem('ac_customers') || '[]');
+var engineers = JSON.parse(localStorage.getItem('ac_engineers') || '[]');
+var presetWork= JSON.parse(localStorage.getItem('ac_work')      || '[]');
+var photos    = [];
+var workRows  = [];
+var editCustId= null;
+
+function saveData(){
+  localStorage.setItem('ac_orders',    JSON.stringify(orders));
+  localStorage.setItem('ac_customers', JSON.stringify(customers));
+  localStorage.setItem('ac_engineers', JSON.stringify(engineers));
+  localStorage.setItem('ac_work',      JSON.stringify(presetWork));
+}
+
+// ======= TOAST =======
+function toast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+
+// ======= MODAL =======
+function openM(id){ document.getElementById(id).classList.add('open'); }
+function closeM(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-bg').forEach(function(bg){
+  bg.addEventListener('click', function(e){ if(e.target===bg) bg.classList.remove('open'); });
+});
+
+// ======= NAV =======
+var TITLES = {dashboard:'儀表板','new-order':'新增施工單',orders:'施工單查詢',customers:'客戶資料',report:'報表統計',settings:'系統設定'};
+function nav(page){
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.nav-item').forEach(function(n){ n.classList.remove('active'); });
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(function(n){
+    if((n.getAttribute('onclick')||'').indexOf("'"+page+"'")>=0) n.classList.add('active');
+  });
+  document.getElementById('page-title').textContent = TITLES[page]||'';
+  if(page==='dashboard') renderDash();
+  if(page==='orders'){ buildEngFilter(); renderOrders(); }
+  if(page==='customers') renderCustomers();
+  if(page==='report') renderReport();
+  if(page==='settings') renderSettings();
+  if(page==='new-order') initForm();
+}
+
+// ======= EQUIP TOGGLE =======
+function toggleEquip(){
+  var v=(document.getElementById('f-equiptype').value||'').trim();
+  var isSplit  = v.indexOf('分離')>=0 || v.toLowerCase().indexOf('split')>=0;
+  var isChiller= v.indexOf('冰水')>=0 || v.toLowerCase().indexOf('chiller')>=0;
+  document.getElementById('ex-split').style.display   = isSplit   ? 'block':'none';
+  document.getElementById('ex-chiller').style.display = isChiller ? 'block':'none';
+  document.getElementById('ex-other').style.display   = (!isSplit&&!isChiller&&v) ? 'block':'none';
+}
+
+// ======= WORK TABLE =======
+function initWorkTable(){
+  workRows = presetWork.map(function(label){ return {label:label, status:'', isCustom:false}; });
+  renderWorkTable();
+}
+
+function renderWorkTable(){
+  var tbody = document.getElementById('work-tbody');
+  if(!tbody) return;
+  if(!workRows.length){
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--t3);font-size:13px">尚無工項 — 點「＋ 新增工項」或至系統設定新增預設清單</td></tr>';
+    return;
+  }
+  var html = '';
+  for(var i=0;i<workRows.length;i++){
+    var row = workRows[i];
+    var rowClass = row.status==='done' ? 'row-done' : row.status==='todo' ? 'row-todo' : row.status==='quote' ? 'row-quote' : '';
+    html += '<tr class="'+rowClass+'" id="wr-'+i+'">';
+    html += '<td class="label-td">';
+    if(row.isCustom){
+      html += '<input type="text" value="'+escHtml(row.label)+'" onchange="workRows['+i+'].label=this.value" style="border:none;background:transparent;font-family:inherit;font-size:13px;color:var(--text);width:100%;padding:0" placeholder="輸入工項名稱">';
+    } else {
+      html += escHtml(row.label);
+    }
+    html += '</td>';
+    html += '<td class="radio-td"><input type="radio" class="r-done" name="ws'+i+'" value="done" '+(row.status==='done'?'checked':'')+' onchange="setStatus('+i+',\'done\')"></td>';
+    html += '<td class="radio-td"><input type="radio" class="r-todo" name="ws'+i+'" value="todo" '+(row.status==='todo'?'checked':'')+' onchange="setStatus('+i+',\'todo\')"></td>';
+    html += '<td class="radio-td"><input type="radio" class="r-quote" name="ws'+i+'" value="quote" '+(row.status==='quote'?'checked':'')+' onchange="setStatus('+i+',\'quote\')"></td>';
+    html += '<td style="text-align:center">';
+    if(row.isCustom) html += '<span style="cursor:pointer;color:var(--t3);font-size:16px" onclick="removeRow('+i+')">×</span>';
+    html += '</td></tr>';
+  }
+  tbody.innerHTML = html;
+}
+
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function setStatus(i, status){
+  workRows[i].status = status;
+  var tr = document.getElementById('wr-'+i);
+  if(tr){ tr.className = status==='done'?'row-done':status==='todo'?'row-todo':status==='quote'?'row-quote':''; }
+}
+
+function addWorkRow(){
+  workRows.push({label:'', status:'', isCustom:true});
+  renderWorkTable();
+  setTimeout(function(){
+    var inputs = document.querySelectorAll('#work-tbody input[type=text]');
+    if(inputs.length) inputs[inputs.length-1].focus();
+  }, 50);
+}
+
+function removeRow(i){ workRows.splice(i,1); renderWorkTable(); }
+
+function getWorkResult(){
+  var done=[],todo=[],quote=[];
+  workRows.forEach(function(r){
+    var label = r.label.trim();
+    if(!label) return;
+    if(r.status==='done') done.push(label);
+    else if(r.status==='todo') todo.push(label);
+    else if(r.status==='quote') quote.push(label);
+  });
+  return {done:done, todo:todo, quote:quote};
+}
+
+// ======= PHOTOS =======
+function handlePhotos(input){
+  Array.from(input.files).forEach(function(f){
+    var r=new FileReader();
+    r.onload=function(e){ photos.push(e.target.result); renderPhotos(); };
+    r.readAsDataURL(f);
+  });
+  input.value='';
+}
+function renderPhotos(){
+  var g=document.getElementById('photo-grid');
+  var html='';
+  for(var i=0;i<photos.length;i++){
+    html+='<div style="position:relative;display:inline-block">'
+      +'<img src="'+photos[i]+'" class="photo-thumb" onclick="window.open(this.src)" title="點擊放大">'
+      +'<div style="position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;background:rgba(0,0,0,.5);border-radius:0 0 var(--r) var(--r);padding:2px 4px">'
+      +'<span onclick="dlPhoto(\''+i+'\')" style="cursor:pointer;color:#fff;font-size:13px" title="下載">↓</span>'
+      +'<span onclick="rmPhoto('+i+')" style="cursor:pointer;color:#fff;font-size:13px" title="刪除">×</span>'
+      +'</div></div>';
+  }
+  html+='<div class="photo-add" onclick="document.getElementById(\'photo-input\').click()">+</div>';
+  g.innerHTML=html;
+}
+function dlPhoto(i){
+  var a=document.createElement('a');
+  a.href=photos[i]; a.download='photo_'+(parseInt(i)+1)+'.jpg'; a.click();
+}
+function rmPhoto(i){ photos.splice(i,1); renderPhotos(); }
+
+// ======= ENGINEER =======
+function refreshEngDL(){
+  var dl=document.getElementById('eng-dl');
+  if(dl) dl.innerHTML=engineers.map(function(n){ return '<option value="'+escHtml(n)+'">'; }).join('');
+}
+function openEngMgr(){ renderEngModal(); openM('m-eng'); }
+function renderEngModal(){
+  document.getElementById('eng-modal-list').innerHTML = engineers.length
+    ? engineers.map(function(n,i){ return '<span class="stag">'+escHtml(n)+'<span class="stag-rm" onclick="removeEngModal('+i+')">×</span></span>'; }).join('')
+    : '<span style="font-size:12px;color:var(--t3)">尚無師傅</span>';
+}
+function addEngModal(){
+  var inp=document.getElementById('eng-modal-input');
+  var val=inp.value.trim(); if(!val) return;
+  if(engineers.indexOf(val)>=0){ toast('已有此師傅'); return; }
+  engineers.push(val); saveData(); refreshEngDL(); renderEngModal(); inp.value=''; toast('已新增：'+val);
+}
+function removeEngModal(i){ engineers.splice(i,1); saveData(); refreshEngDL(); renderEngModal(); toast('已刪除'); }
+document.addEventListener('DOMContentLoaded', function(){
+  var ei=document.getElementById('eng-modal-input');
+  if(ei) ei.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); addEngModal(); }});
+  var si=document.getElementById('set-eng-input');
+  if(si) si.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); addEng(); }});
+  var wi=document.getElementById('set-work-input');
+  if(wi) wi.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); addWorkPreset(); }});
+});
+
+// ======= FORM =======
+function initForm(){
+  document.getElementById('f-date').valueAsDate = new Date();
+  var d=new Date();
+  var ymd=d.toISOString().slice(2,10).replace(/-/g,'');
+  document.getElementById('f-no').value = 'WO-'+ymd+'-'+String(orders.length+1).padStart(3,'0');
+  document.getElementById('f-equiptype').value='';
+  toggleEquip();
+  initWorkTable();
+  photos=[]; renderPhotos();
+  refreshEngDL();
+}
+
+function clearForm(){
+  var ids=['f-eng','f-cust','f-phone','f-loc','f-model','f-work-note','f-equip-note','f-loc2','f-loc3','f-loc4','f-sn','f-tower','f-pump','f-ref3'];
+  ids.forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
+  ['f-brand','f-jobtype','f-ref1','f-ref2'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
+  ['f-kg1','f-kg2','f-kg3'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('f-equiptype').value=''; toggleEquip();
+  document.getElementById('f-date').valueAsDate=new Date();
+  var d=new Date(); var ymd=d.toISOString().slice(2,10).replace(/-/g,'');
+  document.getElementById('f-no').value='WO-'+ymd+'-'+String(orders.length+1).padStart(3,'0');
+  initWorkTable();
+  photos=[]; renderPhotos();
+}
+
+function gv(id){ var el=document.getElementById(id); return el?el.value:''; }
+function gn(id){ return parseFloat(gv(id))||0; }
+
+function collectEquipExtra(){
+  var v=(gv('f-equiptype')||'').trim();
+  var isSplit=v.indexOf('分離')>=0;
+  var isChiller=v.indexOf('冰水')>=0;
+  if(isSplit) return {reftype:gv('f-ref1'),kg:gn('f-kg1'),loc:gv('f-loc2')};
+  if(isChiller) return {sn:gv('f-sn'),tower:gv('f-tower'),pump:gv('f-pump'),reftype:gv('f-ref2'),kg:gn('f-kg2'),loc:gv('f-loc3')};
+  if(v) return {reftype:gv('f-ref3'),kg:gn('f-kg3'),loc:gv('f-loc4')};
+  return {};
+}
+
+function saveOrder(){
+  var eng=gv('f-eng').trim(), cust=gv('f-cust').trim(), loc=gv('f-loc').trim();
+  if(!eng||!cust||!loc){ toast('請填寫師傅姓名、客戶姓名與地點'); return; }
+  var wr=getWorkResult();
+  var order={
+    id:Date.now(),
+    no:gv('f-no'), date:gv('f-date'),
+    engineer:eng, customer:cust, phone:gv('f-phone'), location:loc,
+    jobtype:gv('f-jobtype'), equiptype:gv('f-equiptype'),
+    brand:gv('f-brand'), model:gv('f-model'),
+    equipNote:gv('f-equip-note'), equipExtra:collectEquipExtra(),
+    done:wr.done, todo:wr.todo, quote:wr.quote,
+    workNote:gv('f-work-note'),
+    photos:photos.slice(),
+    createdAt:new Date().toISOString()
+  };
+  orders.unshift(order);
+  if(!customers.find(function(c){ return c.name===cust; })){
+    customers.unshift({id:Date.now()+1,name:cust,phone:order.phone,address:loc,note:''});
+  }
+  saveData(); clearForm(); toast('施工單已儲存！'); nav('orders');
+}
+
+// ======= ORDER STATUS =======
+function getStatus(o){
+  if(o.quote&&o.quote.length) return 'quote';
+  if(o.todo&&o.todo.length) return 'partial';
+  return 'done';
+}
+function statusBadge(st){
+  if(st==='done') return '<span class="badge bg">完成</span>';
+  if(st==='partial') return '<span class="badge ba">未完成</span>';
+  return '<span class="badge br">需報價</span>';
+}
+
+// ======= ORDERS LIST =======
+function buildEngFilter(){
+  var sel=document.getElementById('o-eng');
+  var engs=[...new Set(orders.map(function(o){ return o.engineer; }))];
+  sel.innerHTML='<option value="">所有師傅</option>'+engs.map(function(e){ return '<option value="'+escHtml(e)+'">'+escHtml(e)+'</option>'; }).join('');
+}
+
+function renderOrders(){
+  var q=(document.getElementById('o-search').value||'').toLowerCase();
+  var eng=document.getElementById('o-eng').value;
+  var st=document.getElementById('o-status').value;
+  var list=orders.filter(function(o){
+    if(eng&&o.engineer!==eng) return false;
+    if(st&&getStatus(o)!==st) return false;
+    if(q&&(o.customer+o.location+o.engineer+(o.no||'')).toLowerCase().indexOf(q)<0) return false;
+    return true;
+  });
+  var tbody=document.getElementById('orders-tbody');
+  if(!list.length){ tbody.innerHTML='<tr><td colspan="8"><div class="empty">沒有符合的施工單</div></td></tr>'; return; }
+  tbody.innerHTML=list.map(function(o){
+    var equip=[o.equiptype,o.brand,o.model].filter(Boolean).join(' ')||'—';
+    return '<tr>'
+      +'<td style="font-family:\'DM Mono\',monospace;font-size:12px;color:var(--t3)">'+(o.no||'—')+'</td>'
+      +'<td>'+(o.date||'—')+'</td>'
+      +'<td>'+escHtml(o.engineer)+'</td>'
+      +'<td><strong>'+escHtml(o.customer)+'</strong><br><span style="font-size:11px;color:var(--t3)">'+escHtml(o.phone||'')+'</span></td>'
+      +'<td>'+(o.jobtype?'<span class="badge bgray">'+escHtml(o.jobtype)+'</span>':'—')+'</td>'
+      +'<td style="font-size:12px;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+escHtml(equip)+'</td>'
+      +'<td>'+statusBadge(getStatus(o))+'</td>'
+      +'<td><div class="acts">'
+        +'<button class="btn btn-sm" onclick="viewOrder('+o.id+')">查看</button>'
+        +'<button class="btn btn-sm btn-danger" onclick="delOrder('+o.id+')">刪除</button>'
+      +'</div></td>'
+      +'</tr>';
+  }).join('');
+}
+
+function viewOrder(id){
+  var o=orders.find(function(x){ return x.id===id; }); if(!o) return;
+  document.getElementById('m-order-title').textContent='施工單 '+(o.no||'');
+  document.getElementById('m-del-btn').onclick=function(){ delOrder(id); closeM('m-order'); };
+  var ex=o.equipExtra||{};
+  var extraHtml='';
+  if(o.equiptype&&o.equiptype.indexOf('冰水')>=0){
+    extraHtml='<div><span style="color:var(--t3)">主機序號：</span>'+(ex.sn||'—')+'</div>'
+      +'<div><span style="color:var(--t3)">冷卻水塔：</span>'+(ex.tower||'—')+'</div>'
+      +'<div><span style="color:var(--t3)">泵浦：</span>'+(ex.pump||'—')+'</div>'
+      +'<div><span style="color:var(--t3)">冷媒：</span>'+(ex.reftype||'—')+(ex.kg?' / '+ex.kg+'kg':'')+'</div>'
+      +'<div><span style="color:var(--t3)">位置：</span>'+(ex.loc||'—')+'</div>';
+  } else if(ex.reftype||ex.kg){
+    extraHtml='<div><span style="color:var(--t3)">冷媒：</span>'+(ex.reftype||'—')+(ex.kg?' / '+ex.kg+'kg':'')+'</div>'
+      +'<div><span style="color:var(--t3)">位置：</span>'+(ex.loc||'—')+'</div>';
+  }
+  var doneTags=(o.done||[]).map(function(t){ return '<span style="background:var(--green-light);color:var(--green);padding:3px 10px;border-radius:20px;font-size:12px">'+escHtml(t)+'</span>'; }).join('');
+  var todoTags=(o.todo||[]).map(function(t){ return '<span style="background:var(--amber-light);color:var(--amber);padding:3px 10px;border-radius:20px;font-size:12px">'+escHtml(t)+'</span>'; }).join('');
+  var quoteTags=(o.quote||[]).map(function(t){ return '<span style="background:var(--red-light);color:var(--red);padding:3px 10px;border-radius:20px;font-size:12px">'+escHtml(t)+'</span>'; }).join('');
+  var photoHtml='';
+  if(o.photos&&o.photos.length){
+    photoHtml='<hr class="div"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
+      +'<span style="font-size:12px;font-weight:500;color:var(--t2)">現場照片（'+o.photos.length+' 張）</span>'
+      +'<button class="btn btn-sm" onclick="dlAllPhotos('+id+')">全部下載</button></div>'
+      +'<div style="display:flex;flex-wrap:wrap;gap:8px">';
+    for(var i=0;i<o.photos.length;i++){
+      photoHtml+='<div style="position:relative;display:inline-block">'
+        +'<img src="'+o.photos[i]+'" class="photo-thumb" onclick="window.open(this.src)">'
+        +'<div style="position:absolute;bottom:0;left:0;right:0;text-align:center;background:rgba(0,0,0,.5);border-radius:0 0 var(--r) var(--r)">'
+        +'<span onclick="dlSinglePhoto('+id+','+i+')" style="cursor:pointer;color:#fff;font-size:12px;padding:0 6px">↓</span>'
+        +'</div></div>';
+    }
+    photoHtml+='</div>';
+  }
+  document.getElementById('m-order-body').innerHTML=
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;font-size:13px;margin-bottom:16px">'
+      +'<div><span style="color:var(--t3)">師傅：</span>'+escHtml(o.engineer)+'</div>'
+      +'<div><span style="color:var(--t3)">日期：</span>'+(o.date||'—')+'</div>'
+      +'<div><span style="color:var(--t3)">客戶：</span><strong>'+escHtml(o.customer)+'</strong></div>'
+      +'<div><span style="color:var(--t3)">電話：</span>'+escHtml(o.phone||'—')+'</div>'
+      +'<div style="grid-column:1/-1"><span style="color:var(--t3)">地點：</span>'+escHtml(o.location)+'</div>'
+      +'<div><span style="color:var(--t3)">工程類型：</span>'+(o.jobtype||'—')+'</div>'
+      +'<div><span style="color:var(--t3)">設備：</span>'+escHtml([o.equiptype,o.brand,o.model].filter(Boolean).join(' ')||'—')+'</div>'
+      +extraHtml
+      +(o.equipNote?'<div style="grid-column:1/-1"><span style="color:var(--t3)">設備備註：</span>'+escHtml(o.equipNote)+'</div>':'')
+    +'</div>'
+    +'<hr class="div">'
+    +(doneTags?'<div style="margin-bottom:12px"><div style="font-size:12px;font-weight:500;color:var(--green);margin-bottom:6px">✓ 完成項目</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+doneTags+'</div></div>':'')
+    +(todoTags?'<div style="margin-bottom:12px"><div style="font-size:12px;font-weight:500;color:var(--amber);margin-bottom:6px">△ 未完成項目</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+todoTags+'</div></div>':'')
+    +(quoteTags?'<div style="margin-bottom:12px"><div style="font-size:12px;font-weight:500;color:var(--red);margin-bottom:6px">$ 需報價項目</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+quoteTags+'</div></div>':'')
+    +(o.workNote?'<p style="font-size:12px;color:var(--t2);padding:10px 12px;background:var(--s2);border-radius:var(--r);margin-top:4px">'+escHtml(o.workNote)+'</p>':'')
+    +photoHtml;
+  openM('m-order');
+}
+
+function delOrder(id){
+  if(!confirm('確定要刪除這張施工單？')) return;
+  orders=orders.filter(function(o){ return o.id!==id; }); saveData(); renderOrders(); toast('已刪除');
+}
+
+function dlSinglePhoto(orderId, i){
+  var o=orders.find(function(x){ return x.id===orderId; }); if(!o||!o.photos) return;
+  var a=document.createElement('a'); a.href=o.photos[i]; a.download=(o.no||'order')+'_photo'+(i+1)+'.jpg'; a.click();
+}
+function dlAllPhotos(orderId){
+  var o=orders.find(function(x){ return x.id===orderId; }); if(!o||!o.photos) return;
+  o.photos.forEach(function(src,i){ setTimeout(function(){ var a=document.createElement('a'); a.href=src; a.download=(o.no||'order')+'_photo'+(i+1)+'.jpg'; a.click(); }, i*300); });
+  toast('開始下載 '+o.photos.length+' 張');
+}
+
+// ======= CUSTOMERS =======
+function renderCustomers(){
+  var q=(document.getElementById('c-search').value||'').toLowerCase();
+  var list=customers.filter(function(c){ return !q||(c.name+c.phone+c.address).toLowerCase().indexOf(q)>=0; });
+  var tbody=document.getElementById('cust-tbody');
+  if(!list.length){ tbody.innerHTML='<tr><td colspan="6"><div class="empty">沒有客戶資料</div></td></tr>'; return; }
+  tbody.innerHTML=list.map(function(c){
+    var cnt=orders.filter(function(o){ return o.customer===c.name; }).length;
+    var last=orders.filter(function(o){ return o.customer===c.name; })[0];
+    return '<tr>'
+      +'<td><strong>'+escHtml(c.name)+'</strong></td>'
+      +'<td>'+escHtml(c.phone||'—')+'</td>'
+      +'<td style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+escHtml(c.address||'—')+'</td>'
+      +'<td><span class="badge bb">'+cnt+' 次</span></td>'
+      +'<td style="font-size:12px;color:var(--t3)">'+(last?last.date:'—')+'</td>'
+      +'<td><div class="acts">'
+        +'<button class="btn btn-sm" onclick="editCust('+c.id+')">編輯</button>'
+        +'<button class="btn btn-sm btn-danger" onclick="deleteCust('+c.id+')">刪除</button>'
+      +'</div></td></tr>';
+  }).join('');
+}
+
+function openAddCust(){
+  editCustId=null;
+  document.getElementById('m-cust-title').textContent='新增客戶';
+  ['mc-name','mc-phone','mc-addr','mc-note'].forEach(function(id){ document.getElementById(id).value=''; });
+  openM('m-cust');
+}
+function editCust(id){
+  var c=customers.find(function(x){ return x.id===id; }); if(!c) return;
+  editCustId=id;
+  document.getElementById('m-cust-title').textContent='編輯客戶';
+  document.getElementById('mc-name').value=c.name||'';
+  document.getElementById('mc-phone').value=c.phone||'';
+  document.getElementById('mc-addr').value=c.address||'';
+  document.getElementById('mc-note').value=c.note||'';
+  openM('m-cust');
+}
+function saveCust(){
+  var name=document.getElementById('mc-name').value.trim();
+  if(!name){ toast('請填寫客戶姓名'); return; }
+  if(editCustId){
+    var c=customers.find(function(x){ return x.id===editCustId; });
+    c.name=name; c.phone=document.getElementById('mc-phone').value;
+    c.address=document.getElementById('mc-addr').value; c.note=document.getElementById('mc-note').value;
+  } else {
+    customers.unshift({id:Date.now(),name:name,phone:document.getElementById('mc-phone').value,address:document.getElementById('mc-addr').value,note:document.getElementById('mc-note').value});
+  }
+  saveData(); closeM('m-cust'); renderCustomers(); toast('已儲存');
+}
+function deleteCust(id){
+  if(!confirm('確定刪除此客戶？')) return;
+  customers=customers.filter(function(c){ return c.id!==id; }); saveData(); renderCustomers(); toast('已刪除');
+}
+function openCustPicker(){ document.getElementById('picker-q').value=''; renderPicker(); openM('m-picker'); }
+function renderPicker(){
+  var q=(document.getElementById('picker-q').value||'').toLowerCase();
+  var list=customers.filter(function(c){ return !q||(c.name+c.phone).toLowerCase().indexOf(q)>=0; });
+  document.getElementById('picker-list').innerHTML=list.length
+    ? list.map(function(c){
+        return '<div onclick="pickCust('+c.id+')" style="padding:10px 12px;cursor:pointer;border-radius:var(--r);display:flex;justify-content:space-between" onmouseover="this.style.background=\'var(--s2)\'" onmouseout="this.style.background=\'\'">'
+          +'<strong>'+escHtml(c.name)+'</strong>'
+          +'<span style="font-size:12px;color:var(--t3)">'+escHtml(c.phone||'')+'</span>'
+          +'</div>';
+      }).join('')
+    : '<div class="empty">沒有客戶資料</div>';
+}
+function pickCust(id){
+  var c=customers.find(function(x){ return x.id===id; }); if(!c) return;
+  document.getElementById('f-cust').value=c.name;
+  document.getElementById('f-phone').value=c.phone||'';
+  document.getElementById('f-loc').value=c.address||'';
+  closeM('m-picker');
+}
+
+// ======= DASHBOARD =======
+function renderDash(){
+  var month=new Date().toISOString().slice(0,7);
+  var mo=orders.filter(function(o){ return o.date&&o.date.startsWith(month); });
+  document.getElementById('dash-stats').innerHTML=[
+    {label:'本月施工單',value:mo.length,sub:'張'},
+    {label:'歷史總計',value:orders.length,sub:'張'},
+    {label:'客戶總數',value:customers.length,sub:'位'},
+    {label:'需報價',value:orders.filter(function(o){ return o.quote&&o.quote.length; }).length,sub:'張'}
+  ].map(function(s){ return '<div class="stat"><div class="stat-label">'+s.label+'</div><div class="stat-value">'+s.value+'</div><div class="stat-sub">'+s.sub+'</div></div>'; }).join('');
+  var em={};
+  mo.forEach(function(o){ em[o.engineer]=(em[o.engineer]||0)+1; });
+  var maxE=Math.max.apply(null,Object.values(em).concat([1]));
+  document.getElementById('dash-eng-chart').innerHTML=Object.entries(em).sort(function(a,b){ return b[1]-a[1]; }).slice(0,6).map(function(kv){
+    return '<div class="bar-row"><div class="bar-label">'+escHtml(kv[0])+'</div><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(kv[1]/maxE*100)+'%;background:var(--blue)"><span class="bar-val">'+kv[1]+'</span></div></div></div>';
+  }).join('')||'<div class="empty">本月尚無資料</div>';
+  document.getElementById('dash-recent').innerHTML=orders.slice(0,6).map(function(o){
+    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">'
+      +'<div><div style="font-size:13px;font-weight:500">'+escHtml(o.customer)+'</div><div style="font-size:11px;color:var(--t3)">'+escHtml(o.engineer)+' · '+(o.date||'')+'</div></div>'
+      +statusBadge(getStatus(o))+'</div>';
+  }).join('')||'<div class="empty">尚無施工單</div>';
+}
+
+// ======= REPORT =======
+function renderReport(){
+  var m=document.getElementById('r-month').value;
+  var list=m?orders.filter(function(o){ return o.date&&o.date.startsWith(m); }):orders;
+  document.getElementById('r-stats').innerHTML=[
+    {label:'施工單數',value:list.length,sub:'張'},
+    {label:'完成率',value:Math.round(list.filter(function(o){ return getStatus(o)==='done'; }).length/(list.length||1)*100)+'%',sub:'已完成'},
+    {label:'需報價',value:list.filter(function(o){ return o.quote&&o.quote.length; }).length,sub:'張'},
+    {label:'師傅人數',value:new Set(list.map(function(o){ return o.engineer; })).size,sub:'位'}
+  ].map(function(s){ return '<div class="stat"><div class="stat-label">'+s.label+'</div><div class="stat-value">'+s.value+'</div><div class="stat-sub">'+s.sub+'</div></div>'; }).join('');
+  var em={},tm={};
+  list.forEach(function(o){ em[o.engineer]=(em[o.engineer]||0)+1; var t=o.jobtype||'未填'; tm[t]=(tm[t]||0)+1; });
+  var maxE=Math.max.apply(null,Object.values(em).concat([1]));
+  var maxT=Math.max.apply(null,Object.values(tm).concat([1]));
+  var tC={新裝:'#1B4F8A',維修:'#8A5A00',保養:'#1A6B4A',清洗:'#4A7BB5',拆除:'#8A2020',未填:'#9E9C94'};
+  document.getElementById('r-eng-chart').innerHTML=Object.entries(em).sort(function(a,b){ return b[1]-a[1]; }).map(function(kv){
+    return '<div class="bar-row"><div class="bar-label">'+escHtml(kv[0])+'</div><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(kv[1]/maxE*100)+'%;background:var(--blue)"><span class="bar-val">'+kv[1]+'</span></div></div></div>';
+  }).join('')||'<div class="empty">無資料</div>';
+  document.getElementById('r-type-chart').innerHTML=Object.entries(tm).sort(function(a,b){ return b[1]-a[1]; }).map(function(kv){
+    return '<div class="bar-row"><div class="bar-label">'+escHtml(kv[0])+'</div><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(kv[1]/maxT*100)+'%;background:'+(tC[kv[0]]||'#888')+'"><span class="bar-val">'+kv[1]+'</span></div></div></div>';
+  }).join('')||'<div class="empty">無資料</div>';
+}
+
+// ======= SETTINGS =======
+function renderSettings(){
+  var el=document.getElementById('set-eng-list');
+  el.innerHTML=engineers.length
+    ? engineers.map(function(n,i){ return '<span class="stag">'+escHtml(n)+'<span class="stag-rm" onclick="removeEng('+i+')">×</span></span>'; }).join('')
+    : '<span style="font-size:12px;color:var(--t3)">尚無師傅</span>';
+  var wl=document.getElementById('set-work-list');
+  wl.innerHTML=presetWork.length
+    ? presetWork.map(function(label,i){ return '<span class="stag">'+escHtml(label)+'<span class="stag-rm" onclick="removeWorkPreset('+i+')">×</span></span>'; }).join('')
+    : '<span style="font-size:12px;color:var(--t3)">尚無工項</span>';
+}
+function addEng(){
+  var inp=document.getElementById('set-eng-input');
+  var val=inp.value.trim(); if(!val) return;
+  if(engineers.indexOf(val)>=0){ toast('已有此師傅'); return; }
+  engineers.push(val); saveData(); refreshEngDL(); renderSettings(); inp.value=''; toast('已新增：'+val);
+}
+function removeEng(i){ engineers.splice(i,1); saveData(); refreshEngDL(); renderSettings(); toast('已刪除'); }
+function addWorkPreset(){
+  var inp=document.getElementById('set-work-input');
+  var val=inp.value.trim(); if(!val) return;
+  if(presetWork.indexOf(val)>=0){ toast('項目已存在'); return; }
+  presetWork.push(val); saveData(); renderSettings(); inp.value=''; toast('已新增：'+val);
+}
+function removeWorkPreset(i){ presetWork.splice(i,1); saveData(); renderSettings(); toast('已刪除'); }
+
+// ======= INIT =======
+document.getElementById('today-str').textContent = new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+document.getElementById('r-month').value = new Date().toISOString().slice(0,7);
+refreshEngDL();
+initForm();
+renderDash();
+</script>
+</body>
+</html>
